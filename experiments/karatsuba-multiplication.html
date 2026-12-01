@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment 11: Multiplication of Large Integers | DAA Lab</title><link rel="stylesheet" href="../style.css"></head>
+<body><header class="top"><a class="brand" href="../index.html">DAA Lab</a><button id="theme" aria-label="Toggle theme">◐</button></header>
+<main class="wrap"><p class="crumb"><a href="../index.html">Home</a> / Experiment 11</p>
+<h1><span class="num">11</span> Multiplication of Large Integers</h1>
+<section class="card "><h2>Aim</h2><p>To multiply two large integers efficiently using Karatsuba&#x27;s Divide and Conquer algorithm by reducing four sub-multiplications to three.</p></section>
+<section class="card "><h2>Time Complexity</h2><table><tr><th>Case</th><th>Time Complexity</th></tr><tr><td>Best</td><td>O(1) – single-digit inputs</td></tr><tr><td>Average</td><td>O(n^log₂3) ≈ O(n^1.585)</td></tr><tr><td>Worst</td><td>O(n^log₂3) ≈ O(n^1.585) – for n-digit integers</td></tr></table></section>
+<section class="card "><h2>Space Complexity</h2><p>O(log n) – recursion call stack depth</p></section>
+<section class="card "><h2>Recurrence Relation</h2><p class='rec'>T(n) = 3T(n/2) + O(n) ⇒ by Master Theorem (Case 1), T(n) = O(n^log₂3) ≈ O(n^1.585).</p></section>
+<section class="card "><h2>Algorithm</h2><ol><li>If both numbers are single-digit (&lt; 10), return their direct product x * y.</li><li>Find the maximum digit length n and split half m = n / 2 with base p = 10^m.</li><li>Split x = a·10^m + b and y = c·10^m + d using division and modulo.</li><li>Recursively compute z0 = karatsuba(b, d), z2 = karatsuba(a, c), and z1 = karatsuba(a + b, c + d) - z2 - z0.</li><li>Combine and return z2 · 10^(2m) + z1 · 10^m + z0.</li></ol></section>
+<section class="card "><h2>Code</h2><div class="codehead"><span>Original code (q11.c)</span><button class="copy">Copy</button></div><pre><code class="lang-c">#include &lt;stdio.h&gt;
+
+long long power10(int m) {
+    long long p = 1;
+    while (m--) p *= 10;
+    return p;
+}
+
+int digits(long long n) {
+    int d = 0;
+    do { d++; n /= 10; } while (n &gt; 0);
+    return d;
+}
+
+long long karatsuba(long long x, long long y) {
+    if (x &lt; 10 || y &lt; 10) return x * y;
+    int n = digits(x) &gt; digits(y) ? digits(x) : digits(y);
+    int m = n / 2;
+    long long p = power10(m);
+
+    long long a = x / p, b = x % p;
+    long long c = y / p, d = y % p;
+
+    long long z0 = karatsuba(b, d);
+    long long z2 = karatsuba(a, c);
+    long long z1 = karatsuba(a + b, c + d) - z2 - z0;
+
+    return z2 * p * p + z1 * p + z0;
+}
+
+int main() {
+    long long x = 123456, y = 654321;
+    printf(&quot;Product of %lld and %lld = %lld\n&quot;, x, y, karatsuba(x, y));
+    return 0;
+}</code></pre></section>
+<section class="card "><h2>Sample Input / Output</h2><div class="io"><div><h3>Sample Input</h3><pre class="plain">x = 123456, y = 654321</pre></div><div><h3>Sample Output</h3><pre class="plain">Product of 123456 and 654321 = 80779853376</pre></div></div></section>
+<section class="card "><h2>Generalised Code (Short Version)</h2><div class="codehead"><span>Generalised short version</span><button class="copy">Copy</button></div><pre><code class="lang-c">#include &lt;stdio.h&gt;
+long long mul(long long x, long long y) {
+    if (x &lt; 10 || y &lt; 10) return x * y;
+    long long p = 1, t = x &gt; y ? x : y;
+    while (t &gt;= 10) { p *= 10; t /= 100; }
+    long long a = x / p, b = x % p, c = y / p, d = y % p;
+    long long z0 = mul(b, d), z2 = mul(a, c), z1 = mul(a + b, c + d) - z2 - z0;
+    return z2 * p * p + z1 * p + z0;
+}
+int main() {
+    printf(&quot;%lld\n&quot;, mul(123456, 654321));
+    return 0;
+}</code></pre><h3>Output</h3><pre class="plain">80779853376</pre></section>
+<div class="pager"><a class="btn" href="convex-hull.html">← Prev</a><a class="btn" href="../index.html">☰ All experiments</a><a class="btn" href="closest-pair.html">Next →</a></div></main><script src="../script.js"></script></body></html>

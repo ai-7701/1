@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment 10: Convex Hull Problem | DAA Lab</title><link rel="stylesheet" href="../style.css"></head>
+<body><header class="top"><a class="brand" href="../index.html">DAA Lab</a><button id="theme" aria-label="Toggle theme">◐</button></header>
+<main class="wrap"><p class="crumb"><a href="../index.html">Home</a> / Experiment 10</p>
+<h1><span class="num">10</span> Convex Hull Problem</h1>
+<section class="card "><h2>Aim</h2><p>To find the convex hull (smallest enclosing convex polygon) of a set of 2D points using the Jarvis March (Gift Wrapping) algorithm.</p></section>
+<section class="card "><h2>Time Complexity</h2><table><tr><th>Case</th><th>Time Complexity</th></tr><tr><td>Best</td><td>O(nh) – h = 3 hull vertices (O(n))</td></tr><tr><td>Average</td><td>O(nh) – where h is the number of hull vertices</td></tr><tr><td>Worst</td><td>O(n²) – when all n points lie on the convex hull (h = n)</td></tr></table></section>
+<section class="card "><h2>Space Complexity</h2><p>O(h) – array to store hull vertex indices (O(n) worst case)</p></section>
+<section class="card "><h2>Recurrence Relation</h2><p class='rec'>No recurrence (iterative Jarvis March). T(n, h) = n · h orientation checks = O(nh), worst case O(n²).</p></section>
+<section class="card "><h2>Algorithm</h2><ol><li>Find the leftmost point (minimum x-coordinate) and set it as the starting hull vertex.</li><li>From the current hull point p, pick a candidate next point q.</li><li>Check all points r; if orientation(p, r, q) is counterclockwise, update q = r.</li><li>Add q to the hull and set p = q.</li><li>Repeat until returning to the starting leftmost point.</li></ol></section>
+<section class="card "><h2>Code</h2><div class="codehead"><span>Original code (q10.c)</span><button class="copy">Copy</button></div><pre><code class="lang-c">#include &lt;stdio.h&gt;
+
+typedef struct { int x, y; } Point;
+
+int orient(Point p, Point q, Point r) {
+    return (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
+}
+
+int main() {
+    Point pts[] = {{0, 3}, {2, 2}, {1, 1}, {2, 1}, {3, 0}, {0, 0}, {3, 3}};
+    int n = sizeof(pts) / sizeof(pts[0]), hull[20], k = 0, l = 0;
+
+    for (int i = 1; i &lt; n; i++)
+        if (pts[i].x &lt; pts[l].x) l = i;
+
+    int p = l;
+    do {
+        hull[k++] = p;
+        int q = (p + 1) % n;
+        for (int i = 0; i &lt; n; i++)
+            if (orient(pts[p], pts[i], pts[q]) &lt; 0) q = i;
+        p = q;
+    } while (p != l);
+
+    printf(&quot;Convex Hull vertices:\n&quot;);
+    for (int i = 0; i &lt; k; i++)
+        printf(&quot;(%d, %d) &quot;, pts[hull[i]].x, pts[hull[i]].y);
+    printf(&quot;\n&quot;);
+    return 0;
+}</code></pre></section>
+<section class="card "><h2>Sample Input / Output</h2><div class="io"><div><h3>Sample Input</h3><pre class="plain">points = {(0,3), (2,2), (1,1), (2,1), (3,0), (0,0), (3,3)}</pre></div><div><h3>Sample Output</h3><pre class="plain">Convex Hull vertices:
+(0, 3) (0, 0) (3, 0) (3, 3)</pre></div></div></section>
+<section class="card "><h2>Generalised Code (Short Version)</h2><div class="codehead"><span>Generalised short version</span><button class="copy">Copy</button></div><pre><code class="lang-c">#include &lt;stdio.h&gt;
+int main() {
+    int x[] = {0, 2, 1, 2, 3, 0, 3}, y[] = {3, 2, 1, 1, 0, 0, 3}, n = 7, l = 0;
+    for (int i = 1; i &lt; n; i++) if (x[i] &lt; x[l]) l = i;
+    int p = l;
+    do {
+        printf(&quot;(%d,%d) &quot;, x[p], y[p]);
+        int q = (p + 1) % n;
+        for (int i = 0; i &lt; n; i++)
+            if ((y[i] - y[p]) * (x[q] - x[i]) - (x[i] - x[p]) * (y[q] - y[i]) &lt; 0) q = i;
+        p = q;
+    } while (p != l);
+    return 0;
+}</code></pre><h3>Output</h3><pre class="plain">(0,3) (0,0) (3,0) (3,3)</pre></section>
+<div class="pager"><a class="btn" href="quick-sort.html">← Prev</a><a class="btn" href="../index.html">☰ All experiments</a><a class="btn" href="karatsuba-multiplication.html">Next →</a></div></main><script src="../script.js"></script></body></html>

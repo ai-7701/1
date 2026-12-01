@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment 14: Job Sequencing &amp; Activity Selection | DAA Lab</title><link rel="stylesheet" href="../style.css"></head>
+<body><header class="top"><a class="brand" href="../index.html">DAA Lab</a><button id="theme" aria-label="Toggle theme">◐</button></header>
+<main class="wrap"><p class="crumb"><a href="../index.html">Home</a> / Experiment 14</p>
+<h1><span class="num">14</span> Job Sequencing &amp; Activity Selection</h1>
+<section class="card "><h2>Aim</h2><p>To implement Greedy scheduling algorithms: (1) Job Sequencing with Deadlines to maximize profit, and (2) Activity Selection to maximize non-overlapping activities.</p></section>
+<section class="card "><h2>Time Complexity</h2><table><tr><th>Case</th><th>Time Complexity</th></tr><tr><td>Best</td><td>O(n log n) – Activity Selection (with sorting); O(n) if pre-sorted</td></tr><tr><td>Average</td><td>O(n²) – Job Sequencing with linear slot search</td></tr><tr><td>Worst</td><td>O(n²) – Job Sequencing (O(n log n) using Disjoint Set Union)</td></tr></table></section>
+<section class="card "><h2>Space Complexity</h2><p>O(max_deadline) for Job Sequencing slots; O(1) for Activity Selection</p></section>
+<section class="card "><h2>Recurrence Relation</h2><p class='rec'>No recurrence (iterative Greedy). Job Sequencing: T(n) = O(n log n + n·d) = O(n²). Activity Selection: T(n) = O(n log n).</p></section>
+<section class="card "><h2>Algorithm</h2><ol><li>Job Sequencing: Sort jobs in descending order of profit and find the maximum deadline.</li><li>For each job, assign it to the latest free time slot t &lt;= deadline[i] and add its profit.</li><li>Activity Selection: Sort activities in ascending order of their finish times.</li><li>Select the first activity, then greedily pick each next activity whose start[i] &gt;= last_finish.</li><li>Print scheduled jobs with total profit and the selected non-overlapping activities.</li></ol></section>
+<section class="card "><h2>Code</h2><div class="codehead"><span>Original code (q14.c)</span><button class="copy">Copy</button></div><pre><code class="lang-c">#include &lt;stdio.h&gt;
+
+void jobSequencing() {
+    char id[] = {&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;E&#x27;};
+    int dead[] = {2, 1, 2, 1, 3}, prof[] = {100, 19, 27, 25, 15}, n = 5;
+
+    for (int i = 0; i &lt; n - 1; i++)
+        for (int j = i + 1; j &lt; n; j++)
+            if (prof[j] &gt; prof[i]) {
+                int tp = prof[i]; prof[i] = prof[j]; prof[j] = tp;
+                int td = dead[i]; dead[i] = dead[j]; dead[j] = td;
+                char ti = id[i]; id[i] = id[j]; id[j] = ti;
+            }
+
+    int slot[4] = {0}, total = 0;
+    printf(&quot;Scheduled Jobs: &quot;);
+    for (int i = 0; i &lt; n; i++) {
+        for (int t = dead[i]; t &gt;= 1; t--) {
+            if (!slot[t]) {
+                slot[t] = 1;
+                total += prof[i];
+                printf(&quot;%c &quot;, id[i]);
+                break;
+            }
+        }
+    }
+    printf(&quot;| Total Profit = %d\n&quot;, total);
+}
+
+void activitySelection() {
+    int s[] = {1, 3, 0, 5, 8, 5}, f[] = {2, 4, 6, 7, 9, 9}, n = 6;
+    printf(&quot;Selected Activities (0-indexed): 0 &quot;);
+    int last = 0;
+    for (int i = 1; i &lt; n; i++) {
+        if (s[i] &gt;= f[last]) {
+            printf(&quot;%d &quot;, i);
+            last = i;
+        }
+    }
+    printf(&quot;\n&quot;);
+}
+
+int main() {
+    jobSequencing();
+    activitySelection();
+    return 0;
+}</code></pre></section>
+<section class="card "><h2>Sample Input / Output</h2><div class="io"><div><h3>Sample Input</h3><pre class="plain">Jobs: (A,2,100), (B,1,19), (C,2,27), (D,1,25), (E,3,15) | Activities: s={1,3,0,5,8,5}, f={2,4,6,7,9,9}</pre></div><div><h3>Sample Output</h3><pre class="plain">Scheduled Jobs: A C E | Total Profit = 142
+Selected Activities (0-indexed): 0 1 3 4</pre></div></div></section>
+<section class="card "><h2>Generalised Code (Short Version)</h2><div class="codehead"><span>Generalised short version</span><button class="copy">Copy</button></div><pre><code class="lang-c">#include &lt;stdio.h&gt;
+int main() {
+    char id[] = {&#x27;A&#x27;,&#x27;B&#x27;,&#x27;C&#x27;,&#x27;D&#x27;,&#x27;E&#x27;};
+    int d[] = {2,1,2,1,3}, p[] = {100,19,27,25,15}, slot[4] = {0}, tot = 0;
+    for (int i = 0; i &lt; 5; i++)
+        for (int j = i + 1; j &lt; 5; j++)
+            if (p[j] &gt; p[i]) {
+                int t = p[i]; p[i] = p[j]; p[j] = t;
+                t = d[i]; d[i] = d[j]; d[j] = t;
+                char c = id[i]; id[i] = id[j]; id[j] = c;
+            }
+    printf(&quot;Jobs: &quot;);
+    for (int i = 0; i &lt; 5; i++)
+        for (int t = d[i]; t &gt; 0; t--)
+            if (!slot[t]) { slot[t] = 1; tot += p[i]; printf(&quot;%c &quot;, id[i]); break; }
+    printf(&quot;(Profit=%d)\nActivities: 0 &quot;, tot);
+    int s[] = {1,3,0,5,8,5}, f[] = {2,4,6,7,9,9}, last = 0;
+    for (int i = 1; i &lt; 6; i++) if (s[i] &gt;= f[last]) { printf(&quot;%d &quot;, i); last = i; }
+    return 0;
+}</code></pre><h3>Output</h3><pre class="plain">Jobs: A C E (Profit=142)
+Activities: 0 1 3 4</pre></section>
+<div class="pager"><a class="btn" href="fractional-knapsack.html">← Prev</a><a class="btn" href="../index.html">☰ All experiments</a><span></span></div></main><script src="../script.js"></script></body></html>

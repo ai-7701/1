@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment 12: Closest Pair of Points in a 2D Plane | DAA Lab</title><link rel="stylesheet" href="../style.css"></head>
+<body><header class="top"><a class="brand" href="../index.html">DAA Lab</a><button id="theme" aria-label="Toggle theme">◐</button></header>
+<main class="wrap"><p class="crumb"><a href="../index.html">Home</a> / Experiment 12</p>
+<h1><span class="num">12</span> Closest Pair of Points in a 2D Plane</h1>
+<section class="card "><h2>Aim</h2><p>To find the closest pair of points and their minimum Euclidean distance in a 2D plane using Divide and Conquer.</p></section>
+<section class="card "><h2>Time Complexity</h2><table><tr><th>Case</th><th>Time Complexity</th></tr><tr><td>Best</td><td>O(n log n)</td></tr><tr><td>Average</td><td>O(n log n)</td></tr><tr><td>Worst</td><td>O(n log² n) with strip sort (O(n log n) with pre-sorted Y)</td></tr></table></section>
+<section class="card "><h2>Space Complexity</h2><p>O(n) – auxiliary strip array and O(log n) recursion stack</p></section>
+<section class="card "><h2>Recurrence Relation</h2><p class='rec'>T(n) = 2T(n/2) + O(n) ⇒ O(n log n) (with strip re-sorting: T(n) = 2T(n/2) + O(n log n) ⇒ O(n log² n)).</p></section>
+<section class="card "><h2>Algorithm</h2><ol><li>Sort all n points in ascending order of their x-coordinates.</li><li>For subarrays with n &lt;= 3, compute pairwise distances directly and return the minimum.</li><li>Divide the points at mid = n / 2 and recursively find d = min(closest(left), closest(right)).</li><li>Collect points within horizontal distance d of the dividing line x = pts[mid].x and sort by y.</li><li>Check at most 7 subsequent points in the strip to update d and return the minimum distance.</li></ol></section>
+<section class="card "><h2>Code</h2><div class="codehead"><span>Original code (q12.c)</span><button class="copy">Copy</button></div><pre><code class="lang-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;math.h&gt;
+
+typedef struct { double x, y; } Pt;
+
+int cmpX(const void *a, const void *b) {
+    double d = ((Pt*)a)-&gt;x - ((Pt*)b)-&gt;x;
+    return (d &gt; 0) - (d &lt; 0);
+}
+
+int cmpY(const void *a, const void *b) {
+    double d = ((Pt*)a)-&gt;y - ((Pt*)b)-&gt;y;
+    return (d &gt; 0) - (d &lt; 0);
+}
+
+double dist(Pt a, Pt b) {
+    return hypot(a.x - b.x, a.y - b.y);
+}
+
+double closest(Pt p[], int n) {
+    if (n &lt;= 3) {
+        double m = 1e18;
+        for (int i = 0; i &lt; n; i++)
+            for (int j = i + 1; j &lt; n; j++)
+                if (dist(p[i], p[j]) &lt; m) m = dist(p[i], p[j]);
+        return m;
+    }
+    int mid = n / 2;
+    double dl = closest(p, mid), dr = closest(p + mid, n - mid);
+    double d = dl &lt; dr ? dl : dr;
+
+    Pt strip[100];
+    int k = 0;
+    for (int i = 0; i &lt; n; i++)
+        if (fabs(p[i].x - p[mid].x) &lt; d) strip[k++] = p[i];
+
+    qsort(strip, k, sizeof(Pt), cmpY);
+    for (int i = 0; i &lt; k; i++)
+        for (int j = i + 1; j &lt; k &amp;&amp; (strip[j].y - strip[i].y) &lt; d; j++)
+            if (dist(strip[i], strip[j]) &lt; d) d = dist(strip[i], strip[j]);
+    return d;
+}
+
+int main() {
+    Pt p[] = {{2, 3}, {12, 30}, {40, 50}, {5, 1}, {12, 10}, {3, 4}};
+    int n = sizeof(p) / sizeof(p[0]);
+    qsort(p, n, sizeof(Pt), cmpX);
+    printf(&quot;Minimum distance = %.4f\n&quot;, closest(p, n));
+    return 0;
+}</code></pre></section>
+<section class="card "><h2>Sample Input / Output</h2><div class="io"><div><h3>Sample Input</h3><pre class="plain">points = {(2,3), (12,30), (40,50), (5,1), (12,10), (3,4)}</pre></div><div><h3>Sample Output</h3><pre class="plain">Minimum distance = 1.4142</pre></div></div></section>
+<section class="card "><h2>Generalised Code (Short Version)</h2><div class="codehead"><span>Generalised short version</span><button class="copy">Copy</button></div><pre><code class="lang-c">#include &lt;stdio.h&gt;
+#include &lt;math.h&gt;
+int main() {
+    double x[] = {2, 12, 40, 5, 12, 3}, y[] = {3, 30, 50, 1, 10, 4}, d = 1e18;
+    int n = 6, a = 0, b = 1;
+    for (int i = 0; i &lt; n; i++)
+        for (int j = i + 1; j &lt; n; j++) {
+            double c = hypot(x[i] - x[j], y[i] - y[j]);
+            if (c &lt; d) { d = c; a = i; b = j; }
+        }
+    printf(&quot;Closest: (%.0f,%.0f) &amp; (%.0f,%.0f), dist = %.4f\n&quot;, x[a], y[a], x[b], y[b], d);
+    return 0;
+}</code></pre><h3>Output</h3><pre class="plain">Closest: (2,3) &amp; (3,4), dist = 1.4142</pre></section>
+<div class="pager"><a class="btn" href="karatsuba-multiplication.html">← Prev</a><a class="btn" href="../index.html">☰ All experiments</a><a class="btn" href="fractional-knapsack.html">Next →</a></div></main><script src="../script.js"></script></body></html>

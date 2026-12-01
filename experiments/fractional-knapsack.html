@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment 13: Fractional Knapsack Problem | DAA Lab</title><link rel="stylesheet" href="../style.css"></head>
+<body><header class="top"><a class="brand" href="../index.html">DAA Lab</a><button id="theme" aria-label="Toggle theme">◐</button></header>
+<main class="wrap"><p class="crumb"><a href="../index.html">Home</a> / Experiment 13</p>
+<h1><span class="num">13</span> Fractional Knapsack Problem</h1>
+<section class="card "><h2>Aim</h2><p>To solve the Fractional Knapsack problem using the Greedy algorithm by selecting items in descending order of profit-to-weight ratio.</p></section>
+<section class="card "><h2>Time Complexity</h2><table><tr><th>Case</th><th>Time Complexity</th></tr><tr><td>Best</td><td>O(n log n) – sorting by ratio (O(n²) with simple swap sort)</td></tr><tr><td>Average</td><td>O(n log n)</td></tr><tr><td>Worst</td><td>O(n log n)</td></tr></table></section>
+<section class="card "><h2>Space Complexity</h2><p>O(1) – in-place greedy selection</p></section>
+<section class="card "><h2>Recurrence Relation</h2><p class='rec'>No recurrence (iterative Greedy). T(n) = O(n log n) for sorting + O(n) greedy scan = O(n log n).</p></section>
+<section class="card "><h2>Algorithm</h2><ol><li>Compute the value-to-weight ratio (profit[i] / weight[i]) for each item.</li><li>Sort all items in descending order of their value-to-weight ratio.</li><li>Iterate through the sorted items: if weight[i] &lt;= remaining capacity, take the whole item.</li><li>Otherwise, take the fraction (remaining capacity / weight[i]) of the item and fill the knapsack.</li><li>Accumulate and print the maximum achievable profit.</li></ol></section>
+<section class="card "><h2>Code</h2><div class="codehead"><span>Original code (q13.c)</span><button class="copy">Copy</button></div><pre><code class="lang-c">#include &lt;stdio.h&gt;
+
+int main() {
+    double w[] = {10, 20, 30}, p[] = {60, 100, 120}, cap = 50, profit = 0;
+    int n = 3;
+
+    for (int i = 0; i &lt; n - 1; i++) {
+        for (int j = i + 1; j &lt; n; j++) {
+            if (p[j] / w[j] &gt; p[i] / w[i]) {
+                double tw = w[i]; w[i] = w[j]; w[j] = tw;
+                double tp = p[i]; p[i] = p[j]; p[j] = tp;
+            }
+        }
+    }
+
+    for (int i = 0; i &lt; n &amp;&amp; cap &gt; 0; i++) {
+        if (w[i] &lt;= cap) {
+            profit += p[i];
+            cap -= w[i];
+        } else {
+            profit += p[i] * (cap / w[i]);
+            cap = 0;
+        }
+    }
+
+    printf(&quot;Maximum profit = %.2f\n&quot;, profit);
+    return 0;
+}</code></pre></section>
+<section class="card "><h2>Sample Input / Output</h2><div class="io"><div><h3>Sample Input</h3><pre class="plain">weights = {10, 20, 30}, profits = {60, 100, 120}, capacity = 50</pre></div><div><h3>Sample Output</h3><pre class="plain">Maximum profit = 240.00</pre></div></div></section>
+<section class="card "><h2>Generalised Code (Short Version)</h2><div class="codehead"><span>Generalised short version</span><button class="copy">Copy</button></div><pre><code class="lang-c">#include &lt;stdio.h&gt;
+int main() {
+    double w[] = {10, 20, 30}, p[] = {60, 100, 120}, cap = 50, ans = 0;
+    for (int i = 0; i &lt; 3; i++)
+        for (int j = i + 1; j &lt; 3; j++)
+            if (p[j] / w[j] &gt; p[i] / w[i]) {
+                double t = w[i]; w[i] = w[j]; w[j] = t;
+                t = p[i]; p[i] = p[j]; p[j] = t;
+            }
+    for (int i = 0; i &lt; 3 &amp;&amp; cap &gt; 0; i++) {
+        double take = w[i] &lt; cap ? w[i] : cap;
+        ans += take * (p[i] / w[i]);
+        cap -= take;
+    }
+    printf(&quot;Max Profit = %.2f\n&quot;, ans);
+    return 0;
+}</code></pre><h3>Output</h3><pre class="plain">Max Profit = 240.00</pre></section>
+<div class="pager"><a class="btn" href="closest-pair.html">← Prev</a><a class="btn" href="../index.html">☰ All experiments</a><a class="btn" href="job-sequencing-activity-selection.html">Next →</a></div></main><script src="../script.js"></script></body></html>
